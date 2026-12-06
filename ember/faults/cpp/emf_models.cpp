@@ -21,8 +21,8 @@ ember::fault::seu_t::operator=(ember::fault::fault_t<ember::fault::model> const&
 }
 
 
-ember::fault::seu_t::seu_t(const ember::sim::Tick time, ember::ISaboteurBase* location)
-    : ember::fault::fault_t<ember::fault::model>::fault_t(ember::fault::model::seu, "seu", time,
+ember::fault::seu_t::seu_t(const ember::sim::Tick time, ember::IObject* location)
+    : ember::fault::fault_t<ember::fault::model>::fault_t("seu", ember::fault::model::seu, time,
                                                              location) {}
 
 
@@ -49,8 +49,8 @@ ember::fault::sa0_t::operator=(ember::fault::fault_t<ember::fault::model> const&
 }
 
 
-ember::fault::sa0_t::sa0_t(const ember::sim::Tick time, ember::ISaboteurBase* location)
-    : ember::fault::fault_t<ember::fault::model>::fault_t(ember::fault::model::sa0, "sa0", time,
+ember::fault::sa0_t::sa0_t(const ember::sim::Tick time, ember::IObject* location)
+    : ember::fault::fault_t<ember::fault::model>::fault_t("sa0", ember::fault::model::sa0, time,
                                                              location) {}
 
 
@@ -77,8 +77,8 @@ ember::fault::sa1_t::operator=(ember::fault::fault_t<ember::fault::model> const&
 }
 
 
-ember::fault::sa1_t::sa1_t(const ember::sim::Tick time, ember::ISaboteurBase* location)
-    : ember::fault::fault_t<ember::fault::model>::fault_t(ember::fault::model::sa1, "sa1", time,
+ember::fault::sa1_t::sa1_t(const ember::sim::Tick time, ember::IObject* location)
+    : ember::fault::fault_t<ember::fault::model>::fault_t("sa1", ember::fault::model::sa1, time,
                                                              location) {}
 
 

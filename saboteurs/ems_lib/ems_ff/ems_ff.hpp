@@ -6,6 +6,7 @@
 #include "em_isaboteur.hpp"
 #include "em_random.hpp"
 #include "em_types.hpp"
+#include "em_basemodule.hpp"
 
 #include <deque>
 #include <type_traits>
@@ -26,7 +27,7 @@ requires (!is_array<T>::value)
 class flipflop : public ember::ISaboteur<ember::fault::seu_t>,
                  public ember::ISaboteur<ember::fault::sa1_t>,
                  public ember::ISaboteur<ember::fault::sa0_t>,
-                 public ember::IModule
+                 public ember::BaseModule
   {
 
     protected:
@@ -58,14 +59,13 @@ class flipflop : public ember::ISaboteur<ember::fault::seu_t>,
     // Methods - IModule
     const char* id ();
     void update ();
-    std::vector<ISaboteurBase*> getSaboteurs ();
     void reset ();
     void eval () {}
 
     // Methods - ISaboteur
-    const size_t locations (const std::type_identity<ember::fault::seu_t>) const override;
-    const size_t locations (const std::type_identity<ember::fault::sa1_t>) const override;
-    const size_t locations (const std::type_identity<ember::fault::sa0_t>) const override;
+    std::size_t locations (const std::type_identity<ember::fault::seu_t>) const override;
+    std::size_t locations (const std::type_identity<ember::fault::sa1_t>) const override;
+    std::size_t locations (const std::type_identity<ember::fault::sa0_t>) const override;
 
     void genFaultMask (const std::type_identity<ember::fault::seu_t>) override;
     void genFaultMask (const std::type_identity<ember::fault::sa1_t>) override;

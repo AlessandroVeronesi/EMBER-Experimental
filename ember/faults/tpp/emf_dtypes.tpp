@@ -15,7 +15,7 @@ model_t ember::fault::fault_t<model_t>::fmodel() const {
 }
 
 template <class model_t>
-ember::ISaboteurBase* ember::fault::fault_t<model_t>::location() const {
+ember::IObject* ember::fault::fault_t<model_t>::location() const {
     return _location;
 }
 
@@ -79,7 +79,7 @@ bool ember::fault::fault_t<model_t>::operator>=(
 
 template <class model_t>
 ember::fault::fault_t<model_t>::fault_t(std::string_view model_str,const model_t fmodel,
-                                           const ember::sim::Tick time, ember::ISaboteurBase* location)
+                                           const ember::sim::Tick time, ember::IObject* location)
        :    _name(model_str),
             _model(fmodel),
             _itime(time),

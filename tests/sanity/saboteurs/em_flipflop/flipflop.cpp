@@ -35,21 +35,20 @@ TEST_CASE ("flipflop: update copies din to dout", "[flipflop]")
 TEST_CASE ("flipflop: reports its fault models and locations", "[flipflop]")
 {
     ff_t ff (BW);
-    ember::ISaboteurBase* base = &ff;
 
-    REQUIRE (base->faultModelCount () == 3);
+    REQUIRE (ff.faultModelCount () == 3);
     REQUIRE (ff.locations (std::type_identity<seu>{}) == BW);
     REQUIRE (ff.locations (std::type_identity<sa0>{}) == BW);
     REQUIRE (ff.locations (std::type_identity<sa1>{}) == BW);
 }
 
-TEST_CASE ("flipflop: getSaboteurs returns itself", "[flipflop]")
+TEST_CASE ("ff.getSaboteurs<seu_t>()")
 {
     ff_t ff (BW);
-    auto list = ff.getSaboteurs ();
+    auto list = ff.getSaboteurs<seu>();
 
     REQUIRE (list.size () == 1);
-    REQUIRE (list[0] == static_cast<ember::ISaboteurBase*> (&ff));
+    REQUIRE (list[0] == static_cast<ember::ISaboteur<seu>*> (&ff));
 }
 
 TEST_CASE ("flipflop: SEU flips exactly one bit", "[flipflop]")
@@ -129,8 +128,8 @@ TEST_CASE ("flipflop: clearAllMasks removes pending faults", "[flipflop]")
 TEST_CASE ("flipflop: uniform selects it for a supported model", "[flipflop][uniform]")
 {
     ff_t ff (BW);
-    std::vector<ember::ISaboteurBase*> list = ff.getSaboteurs ();
+    auto list = ff.getSaboteurs<seu> ();
 
     auto* picked = ember::fault::uniform<seu> (list);
-    REQUIRE (picked == dynamic_cast<ember::ISaboteur<seu>*> (&ff));
+    REQUIRE (picked == static_cast<ember::ISaboteur<seu>*> (&ff));
 }

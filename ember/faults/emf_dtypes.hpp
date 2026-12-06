@@ -2,6 +2,7 @@
 
 #include "em_isaboteur.hpp"
 #include "em_tick.hpp"
+#include "em_iobject.hpp"
 
 #include <sstream>
 #include <string>
@@ -20,12 +21,12 @@ class fault_t {
     std::string _name;
     model_t _model;
     sim::Tick _itime;
-    ISaboteurBase* _location;
+    IObject* _location;
 
   public:
     sim::Tick time() const;
     model_t fmodel() const;
-    ISaboteurBase* location() const;
+    IObject* location() const;
     std::string_view id() const;
     std::string repr() const;
 
@@ -37,7 +38,7 @@ class fault_t {
     bool operator<=(const fault_t& other) const;
     bool operator>=(const fault_t& other) const;
 
-    fault_t(std::string_view model_str, const model_t model, const sim::Tick time, ISaboteurBase* location);
+    fault_t(std::string_view model_str, const model_t model, const sim::Tick time, IObject* location);
 };
 
 } // namespace fault

@@ -21,7 +21,7 @@ public:
 
     seu_t& operator=(const fault_t<model>& other);
 
-    seu_t(const sim::Tick fault_time, ISaboteurBase* location);
+    seu_t(const sim::Tick fault_time, IObject* location);
     seu_t(const fault_t<model>& other);
 };
 
@@ -36,7 +36,7 @@ public:
 
     sa0_t& operator=(const fault_t<model>& other);
 
-    sa0_t(const sim::Tick fault_time, ISaboteurBase* location);
+    sa0_t(const sim::Tick fault_time, IObject* location);
     sa0_t(const fault_t<model>& other);
 };
 
@@ -52,7 +52,7 @@ public:
 
     sa1_t& operator=(const fault_t<model>& other);
 
-    sa1_t(const sim::Tick fault_time, ISaboteurBase* location);
+    sa1_t(const sim::Tick fault_time, IObject* location);
     sa1_t(const fault_t<model>& other);
 };
 

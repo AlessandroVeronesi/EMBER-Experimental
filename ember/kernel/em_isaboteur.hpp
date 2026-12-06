@@ -1,6 +1,6 @@
 #pragma once
 
-#include "em_isaboteurbase.hpp"
+#include "em_iobject.hpp"
 #include "emf_baseline_dtypes.hpp"
 #include "FM_contracts.hpp"
 
@@ -13,18 +13,25 @@ namespace ember {
 // Component Interface
 
 template<FaultModel FM>
-class ISaboteur : public virtual ISaboteurBase {
-  
+class ISaboteur : public virtual IObject {
+  protected:
+    ISaboteur() {}
+
   public:
-    virtual const size_t locations(const std::type_identity<FM>) const = 0;
+    
+    virtual void clearAllMasks() = 0;
+
+    virtual void applyAllFaults() = 0;
+
+    virtual std::size_t faultModelCount() const = 0;
+  
+    virtual std::size_t locations(const std::type_identity<FM>) const = 0;
 
     virtual void genFaultMask(const std::type_identity<FM>) = 0;
 
     virtual void clearFaultMask(const std::type_identity<FM>) = 0;
 
-
     virtual void applyFault(const std::type_identity<FM>) = 0;
-
 
 };
 

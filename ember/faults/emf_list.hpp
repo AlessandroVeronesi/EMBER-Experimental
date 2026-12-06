@@ -16,14 +16,14 @@ namespace fault {
 //
 // == Fault List == //
 //
-template <ember::fault::model fmodel, typename T = long unsigned> class list {
+template <class FaultRecord> class list {
   protected:
-    std::deque<fault_t<ember::fault::model>> _fqueue;
+    std::deque<FaultRecord> _fqueue;
 
   public:
-    void insert(fault_t<ember::fault::model>& fault);
+    void insert(FaultRecord& fault);
     void pop();
-    fault_t<ember::fault::model>& getHead();
+    FaultRecord& getHead();
     size_t size() const;
     bool empty() const;
     size_t clear();

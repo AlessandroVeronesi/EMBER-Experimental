@@ -137,30 +137,21 @@ requires (!ember::is_array<T>::value) void ember::saboteur::priv::flipflop<T>::u
 
 template <typename T>
 requires (!ember::is_array<T>::value)
-std::vector<ember::ISaboteurBase*> ember::saboteur::priv::flipflop<T>::getSaboteurs ()
-{
-    std::vector<ember::ISaboteurBase*> aux;
-    aux.push_back (this);
-    return aux;
-}
-
-template <typename T>
-requires (!ember::is_array<T>::value)
-const size_t ember::saboteur::priv::flipflop<T>::locations (const std::type_identity<ember::fault::seu_t>) const
+std::size_t ember::saboteur::priv::flipflop<T>::locations (const std::type_identity<ember::fault::seu_t>) const
 {
    return bw;
 }
 
 template <typename T>
 requires (!ember::is_array<T>::value)
-const size_t ember::saboteur::priv::flipflop<T>::locations (const std::type_identity<ember::fault::sa1_t>) const
+std::size_t ember::saboteur::priv::flipflop<T>::locations (const std::type_identity<ember::fault::sa1_t>) const
 {
    return freeSaLocations;
 }
 
 template <typename T>
 requires (!ember::is_array<T>::value)
-const size_t ember::saboteur::priv::flipflop<T>::locations (const std::type_identity<ember::fault::sa0_t>) const
+std::size_t ember::saboteur::priv::flipflop<T>::locations (const std::type_identity<ember::fault::sa0_t>) const
 {
    return freeSaLocations;
 }
@@ -256,7 +247,7 @@ size_t ember::saboteur::priv::flipflop<T>::faultModelCount () const
 template <typename T>
 requires (!ember::is_array<T>::value)
 ember::saboteur::priv::flipflop<T>::flipflop (const size_t& bitwidth)
-    : name ("reg"), bw (bitwidth), din ("din"), dout ("dout")
+    : ember::BaseModule("reg"), name ("reg"), bw (bitwidth), din ("din"), dout ("dout")
 {
     // dout.bind();
 
@@ -269,12 +260,13 @@ ember::saboteur::priv::flipflop<T>::flipflop (const size_t& bitwidth)
     clearSa1Mask ();
 
     resetCellList ();
+    registerSaboteur<ember::fault::seu_t>(*this);
 }
 
 template <typename T>
 requires (!ember::is_array<T>::value)
 ember::saboteur::priv::flipflop<T>::flipflop (const char* instanceId, const size_t& bitwidth)
-    : name (instanceId), bw (bitwidth), din ("din"), dout ("dout")
+    : ember::BaseModule(instanceId), name (instanceId), bw (bitwidth), din ("din"), dout ("dout")
 {
     // dout.bind();
 
@@ -287,6 +279,7 @@ ember::saboteur::priv::flipflop<T>::flipflop (const char* instanceId, const size
     clearSa1Mask ();
 
     resetCellList ();
+    registerSaboteur<ember::fault::seu_t>(*this);
 }
 
 template <typename T>

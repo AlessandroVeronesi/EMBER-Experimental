@@ -4,6 +4,7 @@
 #include "em_isaboteur.hpp"
 #include "em_types.hpp"
 #include "emf_models.hpp"
+#include "em_basemodule.hpp"
 
 #include <vector>
 #include <deque>
@@ -19,7 +20,7 @@ requires (!is_array<T>::value)
 class dpsram : public ember::ISaboteur<ember::fault::seu_t>,
                public ember::ISaboteur<ember::fault::sa1_t>,
                public ember::ISaboteur<ember::fault::sa0_t>,
-               public ember::IModule
+               public ember::BaseModule
 
 {
   protected:
@@ -258,30 +259,23 @@ class dpsram : public ember::ISaboteur<ember::fault::seu_t>,
     }
     void eval () {}
 
-    std::vector<ember::ISaboteurBase*> getSaboteurs ()
-    {
-        std::vector<ember::ISaboteurBase*> saboteurs;
-        saboteurs.push_back (this);
-        return saboteurs;
-    }
-
     void reset ()
     {
         std::fill (&data[0], &data[(depth * lineStride)], 0);
     }
 
     // Methods - ISaboteur
-    const size_t locations(const std::type_identity<ember::fault::seu_t>) const override
+    std::size_t locations(const std::type_identity<ember::fault::seu_t>) const override
     {
         return totalBw;
     }
 
-    const size_t locations(const std::type_identity<ember::fault::sa0_t>) const override
+    std::size_t locations(const std::type_identity<ember::fault::sa0_t>) const override
     {
         return freeSaLocations;
     }
 
-    const size_t locations(const std::type_identity<ember::fault::sa1_t>) const override
+    std::size_t locations(const std::type_identity<ember::fault::sa1_t>) const override
     {
         return freeSaLocations;
     }
@@ -349,14 +343,14 @@ class dpsram : public ember::ISaboteur<ember::fault::seu_t>,
         applySa1Fault ();
     }
 
-    size_t faultModelCount() const override
+    std::size_t faultModelCount() const override
     {
         return 3;
     }
 
     // CTORS
     dpsram (const size_t depth, const size_t linesize, const size_t bitwidth)
-        : lineStride (linesize), depth (depth), totalBw (depth * linesize * bitwidth),
+        : ember::BaseModule("dpsram"), lineStride (linesize), depth (depth), totalBw (depth * linesize * bitwidth),
           lineBw (linesize * bitwidth), elementBw (bitwidth), we ("we"), re ("re"), wAddr ("wAddr"),
           rAddr ("rAddr"), din ("din", linesize, bitwidth), dout ("dout", linesize, bitwidth),
           name ("dpsram"), aux (linesize, bitwidth)
@@ -369,11 +363,13 @@ class dpsram : public ember::ISaboteur<ember::fault::seu_t>,
         resetCellList ();
         randomize ();
         clearAllMasks ();
+
+        registerSaboteur<ember::fault::seu_t>(*this); //Adds the DPSRAM to its own list once
     }
 
     dpsram (const char* instanceId, const size_t depth, const size_t linesize,
             const size_t bitwidth)
-        : lineStride (linesize), depth (depth), totalBw (depth * linesize * bitwidth),
+        : ember::BaseModule(instanceId), lineStride (linesize), depth (depth), totalBw (depth * linesize * bitwidth),
           lineBw (linesize * bitwidth), elementBw (bitwidth), name (instanceId), we ("we"),
           re ("re"), wAddr ("wAddr"), rAddr ("rAddr"), din ("din", linesize, bitwidth),
           dout ("dout", linesize, bitwidth), aux (linesize, bitwidth)
@@ -386,6 +382,8 @@ class dpsram : public ember::ISaboteur<ember::fault::seu_t>,
         resetCellList ();
         randomize ();
         clearAllMasks ();
+
+        registerSaboteur<ember::fault::seu_t>(*this);
 
     }
     ~dpsram ()

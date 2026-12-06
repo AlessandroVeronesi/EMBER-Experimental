@@ -8,30 +8,29 @@
 namespace ember {
 namespace fault {
 
-template<FaultModel FM>
-ISaboteur<FM>* uniform(const std::vector<ISaboteurBase*>& vec) {
-    // keep only the saboteurs that support FM, and sum their weights
-    std::vector<ISaboteur<FM>*> cands;
-    size_t weightSum = 0;
-    for (ISaboteurBase* p : vec) {
-        if (auto* s = dynamic_cast<ISaboteur<FM>*>(p)) {
-            cands.push_back(s);
-            weightSum += s->locations(std::type_identity<FM>{});
-        }
-    }
-    if (cands.empty()) return nullptr;
+template <FaultModel FM>
+ISaboteur<FM>* uniform(const std::vector<ISaboteur<FM>*>& vec) {
+    const std::type_identity<FM> tag{};
+    std::size_t totalLocations = 0;
 
-    size_t sel = ember::math::random::uniform((size_t)0, weightSum);
-
-    for (auto* s : cands) {
-        size_t w = s->locations(std::type_identity<FM>{});
-        if (sel < w) {
-            return s;
-        }
-        sel -= w;
+    for (auto* saboteur : vec) {
+        totalLocations += saboteur->locations(tag);
     }
 
-    assert(!"-E(Out of Scope): during random uniform component selection");
+    if (totalLocations == 0) {
+        return nullptr;
+    }
+
+    auto selected = ember::math::random::uniform(std::size_t{0}, totalLocations);
+
+    for (auto* saboteur : vec) {
+        const auto locations = saboteur->locations(tag);
+        if (selected < locations) {
+            return saboteur;
+        }
+        selected -= locations;
+    }
+
     return nullptr;
 }
 
