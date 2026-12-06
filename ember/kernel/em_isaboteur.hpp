@@ -1,31 +1,38 @@
-#ifndef __EMBER_ISABOTEUR_HPP__
-#define __EMBER_ISABOTEUR_HPP__
-
-#include <cstddef>
-#include <cstdint>
+#pragma once
 
 #include "em_iobject.hpp"
 #include "emf_baseline_dtypes.hpp"
+#include "FM_contracts.hpp"
+
+#include <cstddef>
+#include <type_traits>
+
 
 namespace ember {
 
 // Component Interface
-class ISaboteur : public IObject {
+
+template<FaultModel FM>
+class ISaboteur : public virtual IObject {
   protected:
     ISaboteur() {}
 
   public:
-    virtual const size_t locations(const ember::fault::model& fModel) const = 0;
-
-    virtual void genFaultMask(const ember::fault::model& fModel) = 0;
-
-    virtual void clearFaultMask(const ember::fault::model& fModel) = 0;
+    
     virtual void clearAllMasks() = 0;
 
-    virtual void applyFault(const ember::fault::model& fModel) = 0;
     virtual void applyAllFaults() = 0;
+
+    virtual std::size_t faultModelCount() const = 0;
+  
+    virtual std::size_t locations(const std::type_identity<FM>) const = 0;
+
+    virtual void genFaultMask(const std::type_identity<FM>) = 0;
+
+    virtual void clearFaultMask(const std::type_identity<FM>) = 0;
+
+    virtual void applyFault(const std::type_identity<FM>) = 0;
+
 };
 
 } // namespace ember
-
-#endif

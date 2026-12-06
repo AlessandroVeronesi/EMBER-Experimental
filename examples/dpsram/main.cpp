@@ -1,5 +1,5 @@
-
 #include <iostream>
+#include <type_traits>
 
 #include "ember.hpp"
 #include "ember_saboteurs.hpp"
@@ -12,7 +12,7 @@ using test_t = ember::int8_t;
 
 int main (int argc, char* argv[])
 {
-    ember::time::time_t tick = 0;
+    ember::sim::Tick tick = 0;
 
     ember::saboteur::dpsram<test_t> mem (DEPTH, WIDTH, BITWIDTH);
     mem.we.bind ();
@@ -72,6 +72,101 @@ int main (int argc, char* argv[])
         tick++;
     }
 
-    std::cout << "-I: END OF TEST" << std::endl;
-    return 0;
+       // --- Saboteur interface test ---
+    std::cout << "-I: faultModelCount = " << mem.faultModelCount() << std::endl;
+
+    if (!mem.getSaboteurs<ember::fault::seu_t>().empty()) {
+    std::cout << "-I: seu_t supported" << std::endl;
+    }
+
+    if (!mem.getSaboteurs<ember::fault::sa0_t>().empty()) {
+    std::cout << "-I: sa0_t supported" << std::endl;
+    }
+
+    if (!mem.getSaboteurs<ember::fault::sa1_t>().empty()) {
+    std::cout << "-I: sa1_t supported" << std::endl;
+    }
+
+        
+
+
+        // --- SEU injection test ---
+        auto dump = [&] (const char* label)
+        {
+            std::cout << "-I: " << label << std::endl;
+            mem.we.write (false);
+            mem.re.write (true);
+            for (size_t a = 0; a < DEPTH; a++)
+            {
+                mem.rAddr.write (a);
+                mem.update ();
+                mem.eval ();
+                std::cout << "   addr " << a << " = " << mem.dout.read () << std::endl;
+            }
+        };
+
+        dump ("memory BEFORE SEU fault");
+
+        using seu = ember::fault::seu_t;
+        auto seuTargets = mem.getSaboteurs<seu>();
+
+        if (!seuTargets.empty()) {
+        auto* s = seuTargets.front();
+
+        std::cout << "-I: SEU locations = "
+              << s->locations(std::type_identity<seu>{}) << std::endl;
+        s->genFaultMask(std::type_identity<seu>{});
+        s->applyFault(std::type_identity<seu>{});
+}
+
+        dump ("memory AFTER SEU fault");
+
+
+        // --- SA1 injection test ---
+        using sa1 = ember::fault::sa1_t;
+        auto sa1Targets = mem.getSaboteurs<sa1>();
+
+        if (!sa1Targets.empty()) {
+        auto* s = sa1Targets.front();
+
+        std::cout << "-I: SA1 locations = "
+              << s->locations(std::type_identity<sa1>{}) << std::endl;
+        s->genFaultMask(std::type_identity<sa1>{});
+        s->applyFault(std::type_identity<sa1>{});
+        }
+        dump ("memory AFTER SA1 fault");
+
+
+        // --- SA0 injection test ---
+        using sa0 = ember::fault::sa0_t;
+        auto sa0Targets = mem.getSaboteurs<sa0>();
+
+        if (!sa0Targets.empty()) {
+        auto* s = sa0Targets.front();
+
+        std::cout << "-I: SA0 locations = "
+              << s->locations(std::type_identity<sa0>{}) << std::endl;
+        s->genFaultMask(std::type_identity<sa0>{});
+        s->applyFault(std::type_identity<sa0>{});
+        std::cout << "-I: SA0 locations after = "
+              << s->locations(std::type_identity<sa0>{}) << std::endl;
+        }
+        dump ("memory AFTER SA0");
+
+        // --- uniform selection test ---
+        auto saboteurs = mem.getSaboteurs<seu>();
+        std::cout << "-I: saboteurs in list = " << saboteurs.size() << std::endl;
+
+        auto* picked = ember::fault::uniform<seu>(saboteurs);
+        std::cout << "-I: uniform returned dpsram? "
+          << (picked == static_cast<ember::ISaboteur<seu>*>(&mem))
+          << std::endl;
+
+    // An empty list should give nullptr.
+        std::vector<ember::ISaboteur<seu>*> none;
+        std::cout << "-I: uniform on empty list is null? "
+          << (ember::fault::uniform<seu>(none) == nullptr)
+          << std::endl;
+
+        return 0;
 }
